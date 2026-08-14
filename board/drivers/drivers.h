@@ -6,6 +6,8 @@
 #include "board/crc.h"
 #ifdef STM32H7
 #include "board/stm32h7/lladc_declarations.h"
+#elif defined(STM32F4)
+#include "board/stm32f4/lladc_declarations.h"
 #endif
 
 // ******************** bootkick ********************
@@ -110,6 +112,24 @@ void can_clear_send(FDCAN_GlobalTypeDef *FDCANx, uint8_t can_number);
 void update_can_health_pkt(uint8_t can_number, uint32_t ir_reg);
 
 
+#elif defined(STM32F4)
+
+#define CAN_ARRAY_SIZE 3
+#define CAN_IRQS_ARRAY_SIZE 3
+extern CAN_TypeDef *cans[CAN_ARRAY_SIZE];
+extern uint8_t can_irq_number[CAN_IRQS_ARRAY_SIZE][CAN_IRQS_ARRAY_SIZE];
+
+bool can_set_speed(uint8_t can_number);
+void can_clear_send(CAN_TypeDef *CANx, uint8_t can_number);
+void update_can_health_pkt(uint8_t can_number, uint32_t ir_reg);
+void process_can(uint8_t can_number);
+void can_rx(uint8_t can_number);
+bool can_init(uint8_t can_number);
+
+#endif // STM32H7
+
+#if defined(STM32H7) || defined(STM32F4)
+
 // ******************** harness ********************
 
 #define HARNESS_STATUS_NC 0U
@@ -183,7 +203,7 @@ void nvic_enable(IRQn_Type irq);
 void nvic_disable(IRQn_Type irq);
 void nvic_check(void);
 
-#endif // STM32H7
+#endif // STM32H7 || STM32F4
 
 // ******************** registers ********************
 
