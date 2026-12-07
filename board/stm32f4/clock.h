@@ -32,3 +32,10 @@ void clock_init(void) {
 
   // *** running on PLL ***
 }
+
+// no LSI cross-check on F4
+void clock_check_init(void) {
+}
+
+void clock_check(void) {
+}

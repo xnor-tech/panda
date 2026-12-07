@@ -119,7 +119,7 @@ def build_project(project_name, project, main, extra_flags):
   # Build + sign main (aka app)
   main_elf = env.Program(f"{project_dir}/main.elf", [
     startup,
-    env.Object("./board/stm32h7/self_test.s"),
+    *[env.Object(f) for f in project.get("APP_SOURCES", [])],
     main
   ], LINKFLAGS=[f"-Wl,--section-start,.isr_vector={project['APP_START_ADDRESS']}"] + flags)
   main_bin = env.Objcopy(f"{project_dir}/main.bin", main_elf)
@@ -146,6 +146,7 @@ base_project_h7 = {
   "STARTUP_FILE": "./board/stm32h7/startup_stm32h7x5xx.s",
   "LINKER_SCRIPT": "./board/stm32h7/stm32h7x5_flash.ld",
   "APP_START_ADDRESS": "0x8020000",
+  "APP_SOURCES": ["./board/stm32h7/self_test.s"],
   "FLAGS": [
     "-mcpu=cortex-m7",
     "-mhard-float",

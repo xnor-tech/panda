@@ -14,6 +14,7 @@ void crc32_init(void) {
   }
 }
 
+// cppcheck-suppress [misra-c2012-8.7]; only the H7 self-test uses this outside this file
 uint32_t crc32_update(uint32_t crc, const uint8_t *dat, uint32_t len) {
   uint32_t ret = crc;
   for (uint32_t i = 0U; i < len; i++) {

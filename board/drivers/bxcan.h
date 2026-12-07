@@ -152,9 +152,12 @@ void can_rx(uint8_t can_number) {
     WORD_TO_BYTE_ARRAY(&to_push.data[4], CANx->sFIFOMailBox[0].RDHR);
     can_set_checksum(&to_push);
 
-    // forwarding (panda only)
+    // forwarding
+    mpu_safety_open();
     int bus_fwd_num = safety_fwd_hook(bus_number, to_push.addr);
-    if (bus_fwd_num != -1) {
+    safety_rx_invalid += safety_rx_hook(&to_push) ? 0U : 1U;
+    mpu_safety_close();
+    if (bus_fwd_num >= 0) {
       CANPacket_t to_send;
 
       to_send.fd = 0U;
@@ -171,7 +174,6 @@ void can_rx(uint8_t can_number) {
       can_health[can_number].total_fwd_cnt += 1U;
     }
 
-    safety_rx_invalid += safety_rx_hook(&to_push) ? 0U : 1U;
     ignition_can_hook(&to_push);
 
     led_set(LED_BLUE, true);

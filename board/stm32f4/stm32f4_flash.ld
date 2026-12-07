@@ -35,7 +35,13 @@ ENTRY(Reset_Handler)
 /* Highest address of the user mode stack */
 enter_bootloader_mode = 0x2001FFFC;
 _estack = 0x2001FFFC;    /* end of 128K RAM on AHB bus*/
-_app_start = 0x08004000; /* Reserve Sector 0(16K) for bootloader */
+app_start = 0x08004000; /* Reserve Sector 0(16K) for bootloader */
+
+/* fault record, kept across a reset in the otherwise unused SRAM2 */
+fault_cookie = 0x2004FFFC;
+fault_cfsr = 0x2004FFF4;
+fault_addr = 0x2004FFF0;
+fault_pc = 0x2004FFEC;
 
 /* Generate a link error if heap and stack don't fit into RAM */
 _Min_Heap_Size = 0;      /* required amount of heap  */

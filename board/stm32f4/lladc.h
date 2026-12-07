@@ -28,3 +28,8 @@ static uint16_t adc_get_raw(const adc_signal_t *signal) {
 uint16_t adc_get_mV(const adc_signal_t *signal) {
   return (adc_get_raw(signal) * current_board->avdd_mV) / 4095U;
 }
+
+// no VREFINT cross-check on F4
+void adc_check(uint32_t expected_avdd_mV) {
+  UNUSED(expected_avdd_mV);
+}

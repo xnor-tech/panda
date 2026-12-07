@@ -26,7 +26,13 @@
 
 #include "board/can_comms.h"
 #include "board/main_comms.h"
-#include "board/drivers/self_test.h"
+#ifdef STM32H7
+  #include "board/drivers/self_test.h"
+#else
+  // no self-tests on F4
+  static void self_test_init(void) {}
+  static void self_test_tick(void) {}
+#endif
 
 // ****************************** safety mode ******************************
 
@@ -362,8 +368,13 @@ int main(void) {
   }
   fault_cookie = 0U;
   // cleared so the next boot shows only its own reset
+#ifdef STM32H7
   print("RSR 0x"); puth(RCC->RSR); print("\n");
   RCC->RSR |= RCC_RSR_RMVF;
+#else
+  print("CSR 0x"); puth(RCC->CSR); print("\n");
+  RCC->CSR |= RCC_CSR_RMVF;
+#endif
 
   print("**** INTERRUPTS ON ****\n");
   enable_interrupts();
