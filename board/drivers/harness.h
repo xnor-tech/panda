@@ -38,6 +38,7 @@ void set_intercept_relay(bool intercept, bool ignition_relay) {
   }
 }
 
+#ifdef STM32H7
 // pins go analog in stop mode
 static bool relay_pin_mismatch(const GPIO_TypeDef *GPIO, unsigned int pin) {
   bool is_output = ((GPIO->MODER >> (pin * 2U)) & 3U) == (uint32_t)MODE_OUTPUT;
@@ -45,6 +46,7 @@ static bool relay_pin_mismatch(const GPIO_TypeDef *GPIO, unsigned int pin) {
   bool read = get_gpio_input(GPIO, pin) != 0;
   return is_output && (driven != read);
 }
+#endif
 
 bool harness_check_ignition(void) {
   bool ret = false;
@@ -130,7 +132,9 @@ static uint8_t harness_detect_orientation(void) {
 void harness_tick(void) {
   harness.status = harness_detect_orientation();
 
+#ifdef STM32H7
   // GPIO_SM_2: relay pins read back what is driven, one tick of slack for switching
+  // not on F4: a released relay line reads low on the black panda, so it always faults
   static uint32_t relay_mismatches = 0U;
   const harness_configuration *cfg = current_board->harness_config;
   bool mismatch = relay_pin_mismatch(cfg->GPIO_relay_SBU1, cfg->pin_relay_SBU1) ||
@@ -142,6 +146,7 @@ void harness_tick(void) {
   if (relay_mismatches >= 2U) {
     fault_occurred(FAULT_OUTPUT_READBACK);
   }
+#endif
 }
 
 void harness_init(void) {
